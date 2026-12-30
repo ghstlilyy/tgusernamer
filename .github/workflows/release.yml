@@ -12,8 +12,9 @@ jobs:
       matrix:
         include:
           - { system: windows, os: windows-latest }
-          - { system: linux, os: ubuntu-latest }
-          - { system: macos, os: macos-latest }
+          - { system: linux, os: ubuntu-24.04 }
+          - { system: macos-arm64, os: macos-latest, target: aarch64-apple-darwin }
+          - { system: macos-x64, os: macos-latest, target: x86_64-apple-darwin }
           - { system: android, os: ubuntu-latest }
           - { system: ios, os: macos-latest }
     runs-on: ${{ matrix.os }}
@@ -36,12 +37,33 @@ jobs:
           version=$(node -p "require('./package.json').version")
           echo "VERSION=$version" >> "$GITHUB_ENV"
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+      - if: matrix.system != 'android' && matrix.system != 'ios'
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ${{ matrix.system }}-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
       - if: matrix.system == 'windows'
-        run: npm run desktop -- --win --x64 --publish never
+        run: |
+          npm run desktop -- --no-bundle
+          cp src-tauri/target/release/tgusernamer.exe "release/tgusernamer-$VERSION-windows-x64.exe"
       - if: matrix.system == 'linux'
-        run: npm run desktop -- --linux --x64 --publish never
-      - if: matrix.system == 'macos'
-        run: npm run desktop -- --mac --x64 --arm64 --publish never
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev
+          npm run desktop -- --bundles deb
+          cp src-tauri/target/release/bundle/deb/*.deb "release/tgusernamer-$VERSION-linux-x64.deb"
+      - if: startsWith(matrix.system, 'macos-')
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup target add "$TARGET"
+          npm run desktop -- --bundles app --target "$TARGET"
+          app="src-tauri/target/$TARGET/release/bundle/macos/tgusernamer.app"
+          codesign --force --deep --sign - "$app"
+          ditto -c -k --keepParent "$app" "release/tgusernamer-$VERSION-${{ matrix.system }}.zip"
       - if: matrix.system == 'android'
         uses: actions/setup-java@v6
         with:
@@ -83,7 +105,7 @@ jobs:
           path: |
             release/*.exe
             release/*.zip
-            release/*.AppImage
+            release/*.deb
             release/*.ipa
             release/*.apk
   publish:
@@ -102,11 +124,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for target in windows-x64.exe linux-x64.AppImage macos-arm64.zip macos-x64.zip android.apk ios-unsigned.ipa; do
+          for target in windows-x64.exe linux-x64.deb macos-arm64.zip macos-x64.zip android.apk ios-unsigned.ipa; do
             test -s "tgusernamer-${GITHUB_REF_NAME#v}-$target"
           done
           sha256sum tgusernamer-* > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "tgusernamer $GITHUB_REF_NAME" \
-            --notes "Windows x64 portable, Linux x64 AppImage, macOS .app (arm64 / x64), Android APK и iOS IPA. IPA требует подписи перед установкой. Сборки для ПК без издательской подписи. Свободные имена определяются приблизительно." \
+            --notes "Windows x64 portable (WebView2), Linux x64 .deb, macOS .app (arm64 / x64), Android APK и iOS IPA. IPA требует подписи перед установкой. Сборки для ПК без издательской подписи. Свободные имена определяются приблизительно." \
             tgusernamer-* SHA256SUMS.txt

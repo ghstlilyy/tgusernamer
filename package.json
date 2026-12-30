@@ -1,67 +1,35 @@
 {
   "name": "tgusernamer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Telegram username search with Fragment",
   "author": "tgusernamer",
   "private": true,
   "type": "module",
-  "main": "desktop/main.cjs",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "start": "npm run build && electron .",
+    "start": "npm run build && tauri dev",
     "test": "node --test test/*.test.mjs",
     "live": "node test/live.mjs",
-    "desktop": "npm run build && electron-builder",
     "android": "npm run build && node scripts/native.mjs android",
-    "ios": "npm run build && node scripts/native.mjs ios"
+    "ios": "npm run build && node scripts/native.mjs ios",
+    "desktop": "npm run build && tauri build",
+    "tauri": "tauri"
   },
   "devDependencies": {
     "@capacitor/android": "8.7.2",
-    "@capacitor/ios": "8.7.2",
-    "@capacitor/cli": "8.7.2",
-    "@capacitor/core": "8.7.2",
     "@capacitor/browser": "8.0.6",
+    "@capacitor/cli": "8.7.2",
     "@capacitor/clipboard": "8.0.2",
+    "@capacitor/core": "8.7.2",
     "@capacitor/filesystem": "8.1.7",
+    "@capacitor/ios": "8.7.2",
     "@capacitor/share": "8.0.4",
     "@fontsource-variable/manrope": "6.0.0",
-    "electron": "44.13.3",
-    "electron-builder": "26.18.0",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.1",
     "esbuild": "0.28.2",
     "htmlparser2": "12.0.0",
     "lucide": "1.97.0",
-    "sharp": "0.35.6",
-    "playwright-core": "1.66.1"
-  },
-  "build": {
-    "appId": "app.tgusernamer.client",
-    "productName": "tgusernamer",
-    "directories": {
-      "output": "release",
-      "buildResources": "art"
-    },
-    "files": [
-      "dist/**/*",
-      "desktop/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": "portable",
-      "icon": "dist/icon.png",
-      "artifactName": "tgusernamer-${version}-windows-${arch}.exe"
-    },
-    "linux": {
-      "target": "AppImage",
-      "icon": "dist/icon.png",
-      "category": "Utility",
-      "artifactName": "tgusernamer-${version}-linux-${arch}.AppImage"
-    },
-    "mac": {
-      "target": "zip",
-      "identity": null,
-      "icon": "dist/icon.png",
-      "category": "public.app-category.utilities",
-      "artifactName": "tgusernamer-${version}-macos-${arch}.zip"
-    }
+    "sharp": "0.35.6"
   }
 }

@@ -2,7 +2,7 @@ import '@fontsource-variable/manrope/index.css'
 import './style.css'
 import {createIcons,createElement,CircleHelp,SlidersHorizontal,Braces,List,Search,Copy,Download,ArrowDownAZ,AtSign,Info,X,Square,ArrowUpRight,CircleCheck,Diamond,Tag,LockKeyhole} from 'lucide'
 import {labels,generate,check,csv} from './core.js'
-import {platform} from './platform.js'
+import {platform,desktop} from './platform.js'
 const $ = id=>document.getElementById(id)
 const node = (tag,cls,text)=>{
   const e=document.createElement(tag)
@@ -77,7 +77,7 @@ async function copy(text){
 }
 $('copy').onclick=()=>copy(visible.map(r=>'@'+r.name).join('\n'))
 $('save').onclick=async()=>{
-  try{if(await platform.save(csv(visible))) notify(window.desktop?'CSV сохранён':'CSV подготовлен')}
+  try{if(await platform.save(csv(visible))) notify(desktop?'CSV сохранён':'CSV подготовлен')}
   catch{notify('Экспорт не выполнен')}
 }
 function entry(r){
