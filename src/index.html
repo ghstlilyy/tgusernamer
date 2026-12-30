@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>tgusernamer</title><link rel="stylesheet" href="app.css">
+<script defer src="app.js"></script></head>
+<body>
+<header><nav><img src="icon.svg" width="32" height="32" alt=""><strong>tgusernamer</strong>
+<button id="help"><i data-lucide="circle-help"></i>Как это работает</button></nav></header>
+<main>
+<div class="intro"><h1>Поиск юзернеймов</h1><p>Проверяйте имена Telegram по списку или маске через Fragment.</p></div>
+<div class="layout">
+<section class="config">
+<h2><i data-lucide="sliders-horizontal"></i>Параметры</h2>
+<form id="rules"><fieldset id="options">
+<div class="seg"><button type="button" class="selected" id="mask"><i data-lucide="braces"></i>Маска</button><button type="button" id="list"><i data-lucide="list"></i>Список</button></div>
+<div id="pattern">
+<label for="expression">Маска имени</label>
+<div class="input"><span>@</span><input id="expression" value="orbit##" maxlength="160" autocapitalize="off" spellcheck="false" autocomplete="off"></div>
+<div id="tokens"><button type="button" data-insert="?"><b>?</b>Буква</button><button type="button" data-insert="#"><b>#</b>Цифра</button><button type="button" data-insert="*"><b>*</b>Любой</button><button type="button" data-insert="[abc]"><b>[abc]</b>Набор</button></div>
+<div class="limits"><label for="limit">Лимит имён</label><input id="limit" type="number" inputmode="numeric" min="1" max="500" value="25"></div>
+<label class="limits" for="random">Случайный порядок<input type="checkbox" id="random" role="switch"></label>
+</div>
+<div id="names" hidden><label for="batch">Имена через пробел или с новой строки</label>
+<textarea spellcheck="false" autocapitalize="off" id="batch" placeholder="@durov&#10;news&#10;telegram" maxlength="22000"></textarea>
+<button type="button" id="example">Вставить пример</button></div>
+<div class="preview"><label id="count"></label><p id="examples"></p></div>
+</fieldset>
+<button class="primary" id="run"><i data-lucide="search"></i>Начать поиск</button>
+</form>
+</section>
+<section class="results">
+<div class="row"><h2>Результаты <span id="total">0</span></h2>
+<div class="buttons"><button id="copy" disabled title="Скопировать имена" aria-label="Скопировать имена"><i data-lucide="copy"></i></button><button id="save" disabled><i data-lucide="download"></i>CSV</button></div></div>
+<div id="filters"></div>
+<div id="progress" hidden><span id="state" role="status"></span><progress id="bar"></progress></div>
+<div id="tools" hidden><button id="all">Все</button><button id="unknown"></button><button id="sort"><i data-lucide="arrow-down-a-z"></i><span>По имени</span></button></div>
+<div id="items"></div>
+<div class="empty" id="empty">
+<div id="radar"><div></div><i data-lucide="at-sign"></i><b></b><b></b><b></b></div>
+<h3 id="emptyTitle">Здесь появятся имена</h3><p id="emptyText">Задайте правила и начните поиск</p>
+</div>
+<div class="foot"><i data-lucide="info"></i>Свободные имена определяются приблизительно. Проверьте их в Telegram.</div>
+</section>
+</div>
+</main>
+<dialog id="guide"><div class="row"><h2>Как это работает</h2><button id="close" aria-label="Закрыть"><i data-lucide="x"></i></button></div>
+<p>Введите список до 500 имён или задайте маску. Например, <b>star[ab]#</b> даст 20 вариантов от stara0 до starb9. Символ ? означает букву, # — цифру, * — букву или цифру.</p>
+<p>Используйте 4–32 символа. Начинайте с латинской буквы. Доступны цифры и одиночные подчёркивания внутри имени. Короткие имена из четырёх символов проверяются как коллекционные.</p>
+<p>Запросы идут на fragment.com, при статусе Unavailable — ещё и на t.me. Отсутствие профиля не исключает резерв или ограничение Telegram. Taken означает занятое имя без признаков NFT, Sold — коллекционное. Аукционы и прямые продажи попадают в одну группу.</p>
+<p>Нажмите на категорию для фильтрации, на имя — чтобы открыть Fragment. Копирование и CSV учитывают текущий фильтр. Последний поиск хранится только до закрытия приложения.</p>
+</dialog><div class="toast" id="toast" role="status" hidden></div></body></html>
